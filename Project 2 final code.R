@@ -49,7 +49,6 @@ str(final_data)
 colnames(final_data) <- sub("/", "_", colnames(final_data))
 colnames(final_data) <- gsub(" ", "_", colnames(final_data))
 
-
 #Split the data into training and testing
 set.seed(123)
 index= sample(nrow(final_data),0.7*nrow(final_data))
@@ -132,7 +131,6 @@ pred2 = predict(NN2, test_data_s)
 #Scaling back predicted values to the actual scale of price
 pred2_acts = pred2*(max(train_data$price)-min(train_data$price))+min(train_data$price)
 
-
 plot(test_data$price,pred1_acts,xlab="Actual Price",ylab="Predicted Price",main="Model 1")
 subtitle <- "Scatter plot of Actual vs. Predicted Prices"
 title(sub = subtitle, col.main = "blue", font.main = 2, cex.main = 1.2)
@@ -146,7 +144,7 @@ postResample(pred2_acts,test_data$price) #Model 2
 
 
 #regression model on the dataset 
-regress_model = lm(price ~ ., data = train_data)
+regress_model = lm(price ~ ., data = train_data_s)
 summary(regress_model)
 test_data$y_predict12 <- predict(regress_model, newdata = test_data_s)
 test_y_pred12 <- test_data$y_predict12
@@ -167,9 +165,3 @@ ggplot(data= test_data, aes(x= price, y = y_predict12)) +
                                   linewidth = 0.65,
                                   linetype = 4))
 
-#Data analysis
-ggplot(airbnb, aes(y= price, x=host_total_listings, color = price)) +
-  geom_point() +
-  scale_color_gradient(low = "blue", high = "red") +
-  labs(title = "Scatter Plot with Price Color")
-str(airbnb)

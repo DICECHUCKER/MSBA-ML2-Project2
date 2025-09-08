@@ -86,7 +86,6 @@ NN1 = neuralnet(price ~.,
                 linear.output = FALSE,
                 hidden=2)
 
-plot(NN1) #Plot of the network architecture and its weights
 
 NN1$net.result[[1]] #Overall results: estimated probabilities of belonging to classes 0 and 1
 
@@ -95,34 +94,28 @@ NN1$act.fct #the activation function used in training
 NN1$result.matrix #a matrix containing the error, weights, and much more
 
 
-#For prediction, we use predict() or the compute() function from neuralnet package
-NN_prob1 = predict(NN1,test_data_s)[,2] #probability of belonging to class "1" (stored in the 2nd column)
-NN_pred1 = as.factor(ifelse(NN_prob1>0.5,1,0)) #predicted classes/labels
+#predicted values for test data (these will be between 0 and 1)
+pred1 = predict(NN1,test_data_s)
 
-confusionMatrix(data = NN_pred1, 
-                reference = test_data_s$price, 
-                positive = "1")
+#Scaling back predicted values to the actual scale of price
+pred1_acts = pred1*(max(train_data$price)-min(train_data$price))+min(train_data$price)
+plot(NN1)
 
 
-#A network with 2 layers. Layer 1 with three and layer 2 with two neurons
-#One can also change the algorithm to other ones such as "backprop" (the classic backpropogation).
-#In doing so, we can also set a learningrate, a numeric value specifying the learning rate used by the algorithm 
-#Warning: If the model does not converge, you can increase stepmax or change some of the parameters.
+#Model 2
 NN2 = neuralnet(price ~.,
                 data=train_data_s,
                 linear.output = FALSE,
                 stepmax = 1e+06,
-                hidden=c(3,2)) #two layers, layer 1 with three and layer 2 with two neurons
+                hidden=c(17, 7, 3)) #two layers, layer 1 with three and layer 2 with two neurons
 
 plot(NN2)
 
 #For prediction, we use predict() or the compute() function from neuralnet package
-NN_prob2 = predict(NN2,test_data_s)[,2] #probability of belonging to class "1" (stored in the 2nd column)
+NN_prob2 = predict(NN2,test_data_s) #probability of belonging to class "1" (stored in the 2nd column)
 NN_pred2 = as.factor(ifelse(NN_prob2>0.5,1,0)) #predicted classes/labels
 
-confusionMatrix(data = NN_pred2, 
-                reference = test_data_s$price, 
-                positive = "1")
+
 
 
 #Using CARET Package for cross validation and parameter tuning
